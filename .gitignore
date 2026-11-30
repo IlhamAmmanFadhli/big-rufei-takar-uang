@@ -31,6 +31,42 @@ Desktop.ini
 .vscode/
 .idea/
 
+
+# =========================
+# PYTHON
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Python Testing
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+htmlcov/
+
+# Python Type Checking and Linting
+.mypy_cache/
+.ruff_cache/
+
+# Python Distribution
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
 # Temporary files
 .tmp/
 temp/
