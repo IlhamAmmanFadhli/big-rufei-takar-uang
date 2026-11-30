@@ -1,0 +1,5 @@
+
+# Big Rufei Takar Uang
+# Python Web Framework
+
+Django>=5.2,<5.3
