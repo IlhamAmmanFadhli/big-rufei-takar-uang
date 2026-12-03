@@ -1,0 +1,1544 @@
+
+{% load currency %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Laporan Keuangan - Big Rufei</title>
+
+    <style>
+        :root {
+            --navy: #19395d;
+            --blue: #2876b8;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #243247;
+            --muted: #8290a3;
+            --border: #e8edf4;
+            --green: #16834b;
+            --red: #b83232;
+            --orange: #c18127;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ANIMASI */
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main {
+            min-width: 0;
+            animation: pageEnter .45s ease both;
+        }
+
+        .stat-card,
+        .panel {
+            animation: fadeUp .5s ease both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: .05s; }
+        .stat-card:nth-child(2) { animation-delay: .10s; }
+        .stat-card:nth-child(3) { animation-delay: .15s; }
+        .stat-card:nth-child(4) { animation-delay: .20s; }
+        .stat-card:nth-child(5) { animation-delay: .25s; }
+        .stat-card:nth-child(6) { animation-delay: .30s; }
+        .stat-card:nth-child(7) { animation-delay: .35s; }
+        .stat-card:nth-child(8) { animation-delay: .40s; }
+
+        /* LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: 255px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: var(--navy);
+            color: white;
+            padding: 26px 17px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 8px 30px;
+        }
+
+        .brand-logo {
+            width: 43px;
+            height: 43px;
+            background: white;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            margin-top: 4px;
+            color: #c4d3e5;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-label {
+            color: #aabbd0;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.4px;
+            margin: 18px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            color: #dbe5f0;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: .25s ease;
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,.14);
+            color: white;
+        }
+
+        .nav-link:hover {
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            border-left: 3px solid #72b6f0;
+            font-weight: bold;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .logout {
+            display: block;
+            padding: 12px;
+            color: #ffd0d0;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: .2s;
+        }
+
+        .logout:hover {
+            background: rgba(255,255,255,.1);
+            transform: translateX(3px);
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 19px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+            background: #e8f1fb;
+            color: var(--navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .profile-role {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 30px 32px;
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 27px;
+        }
+
+        .welcome h1 {
+            font-size: 25px;
+            color: var(--navy);
+            margin: 0 0 9px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .date-label {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 13px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 12px;
+            color: #60738a;
+        }
+
+        /* MESSAGES */
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #e9f8ef;
+            color: #167344;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #a83232;
+        }
+
+        .message.warning {
+            background: #fff7e8;
+            color: #9a6700;
+        }
+
+        /* SECTION */
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--navy);
+            margin-bottom: 17px;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: -9px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        /* FILTER */
+
+        .filter-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 23px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(25,57,93,.035);
+            animation: fadeUp .5s ease both;
+        }
+
+        .filter-heading {
+            margin-bottom: 20px;
+        }
+
+        .filter-heading h3 {
+            font-size: 15px;
+            color: var(--navy);
+            margin: 0 0 6px;
+        }
+
+        .filter-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #53647a;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            transition: .2s;
+        }
+
+        .field input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(40,118,184,.10);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #28527d;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(25,57,93,.15);
+        }
+
+        .btn-secondary {
+            background: #edf2f8;
+            color: var(--navy);
+        }
+
+        .btn-secondary:hover {
+            background: #dfe8f3;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(25,57,93,.035);
+            transition: .25s ease;
+            min-width: 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(25,57,93,.08);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .icon-blue {
+            background: #eaf2fc;
+            color: #2876b8;
+        }
+
+        .icon-green {
+            background: #eaf7ef;
+            color: #16834b;
+        }
+
+        .icon-purple {
+            background: #f2edfc;
+            color: #8056b5;
+        }
+
+        .icon-orange {
+            background: #fff3e4;
+            color: #c18127;
+        }
+
+        .icon-teal {
+            background: #e5f7f5;
+            color: #16877d;
+        }
+
+        .icon-navy {
+            background: #edf0f8;
+            color: #19395d;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--navy);
+            margin-top: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .profit-value {
+            color: var(--green);
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            min-width: 0;
+            margin-bottom: 23px;
+            box-shadow: 0 3px 12px rgba(25,57,93,.025);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+            gap: 12px;
+        }
+
+        .panel-heading h3 {
+            font-size: 15px;
+            color: var(--navy);
+            margin: 0;
+        }
+
+        .panel-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 6px 0 0;
+            line-height: 1.5;
+        }
+
+        .panel-badge {
+            background: #edf4fc;
+            color: var(--blue);
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            color: #66768b;
+            background: #f8fafc;
+            font-size: 11px;
+            padding: 14px 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 15px 13px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: #53647a;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: .2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f7faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: var(--navy);
+        }
+
+        .amount-profit {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .empty-state {
+            padding: 35px 15px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            white-space: normal;
+        }
+
+        .empty-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        /* FINANCIAL NOTE */
+
+        .note {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: #fff9ec;
+            border: 1px solid #f3e5c6;
+            padding: 19px;
+            border-radius: 10px;
+            margin-top: 22px;
+        }
+
+        .note-icon {
+            min-width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff0ce;
+            color: #a8751c;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .note-content strong {
+            display: block;
+            color: #825b1d;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .note-content p {
+            margin: 0;
+            color: #876c3e;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* NAVIGATION */
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 27px;
+        }
+
+        .navigation a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 17px;
+            background: #edf2f8;
+            color: var(--navy);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: .22s ease;
+        }
+
+        .navigation a:hover {
+            background: var(--navy);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(25,57,93,.12);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 27px 10px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1150px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 850px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                padding: 16px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-link {
+                padding: 10px;
+                margin: 0;
+                font-size: 11px;
+            }
+
+            .nav-icon {
+                display: none;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-actions {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 15px 18px;
+            }
+
+            .content {
+                padding: 22px 15px;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-value {
+                font-size: 19px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                grid-column: auto;
+                flex-wrap: wrap;
+            }
+
+            .filter-actions .btn {
+                flex: 1;
+            }
+
+            .filter-panel,
+            .panel {
+                padding: 17px;
+            }
+
+            .panel-heading {
+                align-items: flex-start;
+            }
+
+            .panel-badge {
+                font-size: 9px;
+            }
+
+            .note {
+                padding: 14px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-logo">
+                BR
+            </div>
+
+            <div>
+                <div class="brand-name">BIG RUFEI</div>
+                <div class="brand-subtitle">TAKAR UANG</div>
+            </div>
+
+        </div>
+
+        <div class="nav-label">MENU UTAMA</div>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}"
+               class="nav-link">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'sale_create' %}"
+               class="nav-link">
+                <span class="nav-icon">＋</span>
+                Transaksi Penjualan
+            </a>
+
+            <a href="{% url 'sale_history' %}"
+               class="nav-link">
+                <span class="nav-icon">▤</span>
+                Riwayat Transaksi
+            </a>
+
+            <div class="nav-label">MANAJEMEN USAHA</div>
+
+            <a href="{% url 'product_list' %}"
+               class="nav-link">
+                <span class="nav-icon">▦</span>
+                Manajemen Produk
+            </a>
+
+            <a href="{% url 'purchase_create' %}"
+               class="nav-link">
+                <span class="nav-icon">↓</span>
+                Pembelian Barang
+            </a>
+
+            <a href="{% url 'sales_report' %}"
+               class="nav-link">
+                <span class="nav-icon">↗</span>
+                Laporan Penjualan
+            </a>
+
+            <a href="{% url 'financial_report' %}"
+               class="nav-link active">
+                <span class="nav-icon">Rp</span>
+                Laporan Keuangan
+            </a>
+
+            <a href="{% url 'kasir_list' %}"
+               class="nav-link">
+                <span class="nav-icon">♙</span>
+                Manajemen Kasir
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="{% url 'logout' %}" class="logout">
+                ↪ &nbsp; Keluar dari Aplikasi
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Big Rufei / Laporan Keuangan
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+
+                <div>
+                    <div class="profile-name">
+                        {{ request.user.username }}
+                    </div>
+
+                    <div class="profile-role">
+                        {{ request.user.get_role_display }}
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- MESSAGES -->
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- WELCOME -->
+
+            <div class="welcome">
+
+                <h1>Laporan Keuangan</h1>
+
+                <p>
+                    Pantau kondisi keuangan usaha melalui ringkasan
+                    penjualan, pembelian, harga pokok penjualan,
+                    keuntungan, dan persediaan barang.
+                </p>
+
+                <div class="date-label">
+                    ◷ &nbsp; Periode:
+                    {{ start_date|date:"d M Y" }}
+                    –
+                    {{ end_date|date:"d M Y" }}
+                </div>
+
+            </div>
+
+
+            <!-- FILTER PERIODE -->
+
+            <div class="section-title">
+                Filter Periode Laporan
+            </div>
+
+            <div class="filter-panel">
+
+                <div class="filter-heading">
+
+                    <h3>Atur Rentang Tanggal</h3>
+
+                    <p>
+                        Tentukan periode untuk menampilkan
+                        laporan keuangan usaha.
+                    </p>
+
+                </div>
+
+                <form method="GET">
+
+                    <div class="filter-grid">
+
+                        <div class="field">
+
+                            <label for="start_date">
+                                Tanggal Awal
+                            </label>
+
+                            <input
+                                type="date"
+                                id="start_date"
+                                name="start_date"
+                                value="{{ start_date|date:'Y-m-d' }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="end_date">
+                                Tanggal Akhir
+                            </label>
+
+                            <input
+                                type="date"
+                                id="end_date"
+                                name="end_date"
+                                value="{{ end_date|date:'Y-m-d' }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="filter-actions">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >
+                                ↻ Tampilkan Laporan
+                            </button>
+
+                            <a
+                                href="{% url 'financial_report' %}"
+                                class="btn btn-secondary"
+                            >
+                                Reset
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- RINGKASAN KEUANGAN -->
+
+            <div class="section-title">
+                Ringkasan Keuangan
+            </div>
+
+            <div class="section-subtitle">
+                Ikhtisar penjualan, pembelian, dan persediaan usaha.
+            </div>
+
+            <div class="stats-grid">
+
+                <!-- OMZET -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-blue">Rp</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Total Omzet Penjualan
+                    </div>
+
+                    <div class="stat-value">
+                        {{ total_revenue|rupiah }}
+                    </div>
+
+                    <div class="stat-description">
+                        Pendapatan dari seluruh transaksi penjualan.
+                    </div>
+
+                </div>
+
+
+                <!-- HPP -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-orange">▤</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Total HPP Terjual
+                    </div>
+
+                    <div class="stat-value">
+                        {{ total_hpp|rupiah }}
+                    </div>
+
+                    <div class="stat-description">
+                        Modal barang yang sudah terjual.
+                    </div>
+
+                </div>
+
+
+                <!-- LABA KOTOR -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-green">↗</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Laba Kotor
+                    </div>
+
+                    <div class="stat-value profit-value">
+                        {{ gross_profit|rupiah }}
+                    </div>
+
+                    <div class="stat-description">
+                        Omzet dikurangi HPP barang terjual.
+                    </div>
+
+                </div>
+
+
+                <!-- PEMBELIAN -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-purple">↓</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Total Pembelian Barang
+                    </div>
+
+                    <div class="stat-value">
+                        {{ total_purchase|rupiah }}
+                    </div>
+
+                    <div class="stat-description">
+                        Nilai pembelian barang pada periode terpilih.
+                    </div>
+
+                </div>
+
+
+                <!-- JUMLAH PENJUALAN -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-teal">▣</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Transaksi Penjualan
+                    </div>
+
+                    <div class="stat-value">
+                        {{ sales_count }}
+                    </div>
+
+                    <div class="stat-description">
+                        Jumlah transaksi penjualan tersimpan.
+                    </div>
+
+                </div>
+
+
+                <!-- JUMLAH PEMBELIAN -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-orange">▦</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Transaksi Pembelian
+                    </div>
+
+                    <div class="stat-value">
+                        {{ purchase_count }}
+                    </div>
+
+                    <div class="stat-description">
+                        Jumlah transaksi pembelian tersimpan.
+                    </div>
+
+                </div>
+
+
+                <!-- JUMLAH PERSEDIAAN -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-navy">▥</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Jumlah Persediaan Saat Ini
+                    </div>
+
+                    <div class="stat-value">
+                        {{ inventory_quantity }}
+                    </div>
+
+                    <div class="stat-description">
+                        Total unit stok produk saat ini.
+                    </div>
+
+                </div>
+
+
+                <!-- NILAI PERSEDIAAN -->
+
+                <div class="stat-card">
+
+                    <div class="stat-top">
+                        <span class="stat-icon icon-blue">Rp</span>
+                    </div>
+
+                    <div class="stat-label">
+                        Nilai Persediaan Saat Ini
+                    </div>
+
+                    <div class="stat-value">
+                        {{ inventory_value|rupiah }}
+                    </div>
+
+                    <div class="stat-description">
+                        Nilai modal seluruh persediaan saat ini.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- REKAP PENJUALAN HARIAN -->
+
+            <div class="section-title">
+                Rekap Penjualan Harian
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Penjualan Per Hari</h3>
+
+                        <p>
+                            Rincian omzet, HPP, dan laba kotor
+                            berdasarkan tanggal transaksi.
+                        </p>
+                    </div>
+
+                    <span class="panel-badge">
+                        HARIAN
+                    </span>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jumlah Transaksi</th>
+                                <th>Omzet</th>
+                                <th>HPP</th>
+                                <th>Laba Kotor</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in daily_sales %}
+
+                            <tr>
+
+                                <td>
+                                    {{ row.day|date:"d/m/Y" }}
+                                </td>
+
+                                <td>
+                                    {{ row.jumlah_transaksi }}
+                                </td>
+
+                                <td class="amount">
+                                    {{ row.omzet|rupiah }}
+                                </td>
+
+                                <td>
+                                    {{ row.hpp|rupiah }}
+                                </td>
+
+                                <td class="amount-profit">
+                                    {{ row.laba_kotor|rupiah }}
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">▤</div>
+                                        Belum ada data penjualan pada periode ini.
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- REKAP PEMBELIAN HARIAN -->
+
+            <div class="section-title">
+                Rekap Pembelian Harian
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Pembelian Per Hari</h3>
+
+                        <p>
+                            Rincian nilai pembelian barang berdasarkan
+                            tanggal transaksi.
+                        </p>
+                    </div>
+
+                    <span class="panel-badge">
+                        PEMBELIAN
+                    </span>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jumlah Transaksi</th>
+                                <th>Total Pembelian</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in daily_purchases %}
+
+                            <tr>
+
+                                <td>
+                                    {{ row.day|date:"d/m/Y" }}
+                                </td>
+
+                                <td>
+                                    {{ row.jumlah_transaksi }}
+                                </td>
+
+                                <td class="amount">
+                                    {{ row.total|rupiah }}
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="3">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">▤</div>
+                                        Belum ada data pembelian pada periode ini.
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATATAN KEUANGAN -->
+
+            <div class="note">
+
+                <div class="note-icon">
+                    i
+                </div>
+
+                <div class="note-content">
+
+                    <strong>Catatan Penting Laporan Keuangan</strong>
+
+                    <p>
+                        Total pembelian merupakan nilai barang yang dibeli
+                        selama periode laporan, bukan beban langsung.
+                        Laba kotor dihitung dari omzet dikurangi HPP
+                        barang yang terjual. Nilai persediaan menunjukkan
+                        kondisi stok saat ini dan tidak dibatasi periode
+                        laporan. Laba bersih belum dihitung karena biaya
+                        operasional belum dicatat dalam sistem.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- NAVIGASI -->
+
+            <div class="section-title" style="margin-top: 30px;">
+                Navigasi Laporan
+            </div>
+
+            <div class="navigation">
+
+                <a href="{% url 'sales_report' %}">
+                    ↗ &nbsp; Laporan Penjualan
+                </a>
+
+                <a href="{% url 'purchase_create' %}">
+                    ↓ &nbsp; Pembelian / Restock
+                </a>
+
+                <a href="{% url 'dashboard' %}">
+                    ⌂ &nbsp; Dashboard
+                </a>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+
+                © {% now "Y" %} Big Rufei Takar Uang.
+                All rights reserved.
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- VALIDASI TANGGAL -->
+
+<script>
+
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+
+    if (startDate && endDate) {
+
+        startDate.addEventListener('change', function() {
+
+            endDate.min = this.value;
+
+            if (
+                endDate.value &&
+                endDate.value < this.value
+            ) {
+                endDate.value = this.value;
+            }
+
+        });
+
+        endDate.addEventListener('change', function() {
+
+            startDate.max = this.value;
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,945 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Big Rufei Takar Uang</title>
+    <style>
+        :root {
+            --navy: #19395d;
+            --blue: #2876b8;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #243247;
+            --muted: #8290a3;
+            --border: #e8edf4;
+            --green: #16834b;
+            --red: #b83232;
+            --shadow: 0 8px 24px rgba(25, 57, 93, .055);
+            --transition: 220ms ease;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; }
+        a, button { -webkit-tap-highlight-color: transparent; }
+        a:focus-visible, button:focus-visible {
+            outline: 3px solid rgba(40, 118, 184, .35);
+            outline-offset: 3px;
+        }
+
+        /* ANIMASI MASUK DAN PERPINDAHAN HALAMAN */
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(9px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pageLeave {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-5px); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 255px minmax(0, 1fr);
+            min-height: 100vh;
+            animation: pageEnter .42s ease both;
+            transform-origin: top center;
+        }
+        body.page-leaving .layout {
+            animation: pageLeave .17s ease forwards;
+            pointer-events: none;
+        }
+        .page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            background: rgba(244, 247, 251, .12);
+            backdrop-filter: blur(1px);
+            transition: opacity .16s ease, visibility .16s ease;
+        }
+        body.page-leaving .page-transition-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+        .page-transition-bar {
+            position: fixed;
+            z-index: 10000;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            opacity: 0;
+            background: linear-gradient(90deg, #2876b8, #62b5e8);
+            transition: width .18s ease, opacity .12s ease;
+        }
+        body.page-leaving .page-transition-bar {
+            width: 100%;
+            opacity: 1;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: relative;
+            min-height: 100vh;
+            padding: 26px 17px;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            background: var(--navy);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 8px 30px;
+        }
+        .brand-logo {
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: white;
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: bold;
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+        .brand:hover .brand-logo {
+            transform: rotate(-5deg) scale(1.06);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .15);
+        }
+        .brand-name { font-size: 16px; font-weight: bold; letter-spacing: .5px; }
+        .brand-subtitle {
+            margin-top: 4px;
+            color: #c4d3e5;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+        .nav-label {
+            margin: 18px 10px 10px;
+            color: #aabbd0;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.4px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 5px;
+            padding: 12px;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            color: #dbe5f0;
+            font-size: 13px;
+            transition: background var(--transition), color var(--transition),
+                        transform var(--transition), border-color var(--transition);
+        }
+        .nav-icon { width: 21px; flex: 0 0 21px; text-align: center; font-size: 17px; }
+        .nav-link:hover {
+            transform: translateX(3px);
+            background: rgba(255, 255, 255, .11);
+            color: white;
+        }
+        .nav-link:active { transform: translateX(2px) scale(.985); }
+        .nav-link.active {
+            border-left-color: #72b6f0;
+            background: rgba(255, 255, 255, .14);
+            color: white;
+            font-weight: bold;
+        }
+        .sidebar-bottom { margin-top: auto; padding-top: 25px; }
+        .logout {
+            display: block;
+            padding: 12px;
+            border-radius: 8px;
+            color: #ffd0d0;
+            font-size: 13px;
+            transition: background var(--transition), transform var(--transition);
+        }
+        .logout:hover { transform: translateX(3px); background: rgba(255, 255, 255, .1); }
+
+        /* HEADER DAN KONTEN */
+        .main { min-width: 0; }
+        .topbar {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 19px 32px;
+            border-bottom: 1px solid var(--border);
+            background: white;
+        }
+        .topbar-title { color: var(--muted); font-size: 14px; }
+        .profile { display: flex; align-items: center; gap: 11px; }
+        .avatar {
+            width: 39px;
+            height: 39px;
+            flex: 0 0 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e8f1fb;
+            color: var(--navy);
+            font-weight: bold;
+            transition: transform var(--transition), background var(--transition);
+        }
+        .profile:hover .avatar { transform: scale(1.07); background: #dceafa; }
+        .profile-name { font-size: 13px; font-weight: bold; }
+        .profile-role { margin-top: 4px; color: var(--muted); font-size: 11px; }
+        .content { max-width: 1450px; margin: auto; padding: 30px 32px; }
+        .welcome { margin-bottom: 27px; animation: fadeUp .45s ease both; }
+        .welcome h1 { margin: 0 0 9px; color: var(--navy); font-size: 25px; }
+        .welcome p { margin: 0; color: var(--muted); font-size: 13px; }
+        .date-label {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 13px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: white;
+            color: #60738a;
+            font-size: 12px;
+            transition: border-color var(--transition), transform var(--transition);
+        }
+        .date-label:hover { transform: translateY(-2px); border-color: #c5d8ed; }
+
+        /* PESAN */
+        .message {
+            margin-bottom: 12px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            animation: fadeUp .3s ease both;
+        }
+        .message.success { background: #e9f8ef; color: #167344; }
+        .message.error { background: #fff0f0; color: #a83232; }
+
+        /* STATISTIK */
+        .section-title {
+            margin-bottom: 17px;
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 12px rgba(25, 57, 93, .035);
+            animation: fadeUp .45s ease both;
+            transition: transform var(--transition), box-shadow var(--transition),
+                        border-color var(--transition);
+        }
+        .stat-card:nth-child(1) { animation-delay: .04s; }
+        .stat-card:nth-child(2) { animation-delay: .08s; }
+        .stat-card:nth-child(3) { animation-delay: .12s; }
+        .stat-card:nth-child(4) { animation-delay: .16s; }
+        .stat-card:nth-child(5) { animation-delay: .20s; }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: #d6e3f1;
+            box-shadow: 0 10px 24px rgba(25, 57, 93, .09);
+        }
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            transition: transform var(--transition);
+        }
+        .stat-card:hover .stat-icon { transform: scale(1.09) rotate(-4deg); }
+        .icon-blue { background: #eaf2fc; color: #2876b8; }
+        .icon-green { background: #eaf7ef; color: #16834b; }
+        .icon-purple { background: #f2edfc; color: #8056b5; }
+        .icon-orange { background: #fff3e4; color: #c18127; }
+        .stat-label { color: var(--muted); font-size: 12px; }
+        .stat-value {
+            margin-top: 9px;
+            color: var(--navy);
+            font-size: 22px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+        .stat-description { margin-top: 8px; color: var(--muted); font-size: 11px; }
+
+        /* GRAFIK */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .chart-grid.single-chart { grid-template-columns: 1fr; }
+        .chart-panel {
+            min-width: 0;
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 12px rgba(25, 57, 93, .025);
+            animation: fadeUp .5s ease both;
+            transition: transform var(--transition), box-shadow var(--transition),
+                        border-color var(--transition);
+        }
+        .chart-panel:hover {
+            transform: translateY(-3px);
+            border-color: #d6e3f1;
+            box-shadow: var(--shadow);
+        }
+        .chart-heading { margin-bottom: 20px; }
+        .chart-heading h3 { margin: 0 0 7px; color: var(--navy); font-size: 15px; }
+        .chart-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+        .chart-container { position: relative; width: 100%; height: 290px; }
+
+        /* TABEL TRANSAKSI DAN AKSES CEPAT */
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 270px;
+            gap: 18px;
+            align-items: start;
+        }
+        .panel {
+            min-width: 0;
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 12px rgba(25, 57, 93, .025);
+            animation: fadeUp .5s ease both;
+            transition: box-shadow var(--transition), border-color var(--transition);
+        }
+        .panel:hover { border-color: #d6e3f1; box-shadow: var(--shadow); }
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .panel-heading h3 { margin: 0; color: var(--navy); font-size: 15px; }
+        .view-all {
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: bold;
+            transition: color var(--transition), transform var(--transition);
+        }
+        .view-all:hover { transform: translateX(2px); color: var(--navy); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; min-width: 480px; border-collapse: collapse; }
+        th {
+            padding: 13px 10px;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: bold;
+            text-align: left;
+            white-space: nowrap;
+        }
+        td { padding: 15px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+        tbody tr { transition: background var(--transition); }
+        tbody tr:hover { background: #f8fbff; }
+        tbody tr:last-child td { border-bottom: none; }
+        .invoice { color: var(--navy); font-weight: bold; white-space: nowrap; }
+        .amount { color: var(--navy); font-weight: bold; white-space: nowrap; }
+        .empty-state { padding: 35px 15px; color: var(--muted); font-size: 13px; text-align: center; }
+        .quick-menu { display: flex; flex-direction: column; gap: 10px; }
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #f8fafc;
+            color: var(--navy);
+            transition: background var(--transition), border-color var(--transition),
+                        transform var(--transition), box-shadow var(--transition);
+        }
+        .quick-link:hover {
+            transform: translateY(-2px);
+            border-color: #c5d8ed;
+            background: #edf4fc;
+            box-shadow: 0 5px 13px rgba(25, 57, 93, .06);
+        }
+        .quick-link:active { transform: scale(.985); }
+        .quick-icon {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #eaf2fc;
+            font-size: 16px;
+            transition: transform var(--transition);
+        }
+        .quick-link:hover .quick-icon { transform: rotate(-5deg) scale(1.06); }
+        .quick-text strong { display: block; font-size: 12px; }
+        .quick-text span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+        .footer { padding: 28px 10px; color: var(--muted); font-size: 11px; text-align: center; }
+
+        /* FEEDBACK SAAT KLIK */
+        .nav-link:active,
+        .quick-link:active,
+        .logout:active,
+        .view-all:active { filter: brightness(.97); }
+
+        /* RESPONSIVE */
+        @media(max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .content-grid, .chart-grid { grid-template-columns: 1fr; }
+        }
+        @media(max-width: 700px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { min-height: auto; padding: 16px; }
+            .brand { padding-bottom: 12px; }
+            .nav-label { display: none; }
+            .sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }
+            .nav-link { margin: 0; padding: 10px; font-size: 11px; }
+            .nav-icon { display: none; }
+            .sidebar-bottom { display: none; }
+            .topbar { padding: 15px 18px; }
+            .content { padding: 22px 16px; }
+            .welcome h1 { font-size: 21px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 15px; }
+            .stat-value { font-size: 18px; }
+            .stat-label { font-size: 11px; }
+            .panel, .chart-panel { padding: 15px; }
+            .chart-container { height: 250px; }
+        }
+        @media(max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .profile-name { max-width: 125px; overflow: hidden; text-overflow: ellipsis; }
+        }
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-transition-overlay" aria-hidden="true"></div>
+<div class="page-transition-bar" aria-hidden="true"></div>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">BR</div>
+            <div>
+                <div class="brand-name">BIG RUFEI</div>
+                <div class="brand-subtitle">TAKAR UANG</div>
+            </div>
+        </div>
+
+        <div class="nav-label">MENU UTAMA</div>
+        <nav aria-label="Navigasi utama">
+            <a href="{% url 'dashboard' %}" class="nav-link active" aria-current="page">
+                <span class="nav-icon">⌂</span>Dashboard
+            </a>
+            <a href="{% url 'sale_create' %}" class="nav-link">
+                <span class="nav-icon">＋</span>Transaksi Penjualan
+            </a>
+            <a href="{% url 'sale_history' %}" class="nav-link">
+                <span class="nav-icon">▤</span>Riwayat Transaksi
+            </a>
+
+            {% if is_owner %}
+            <div class="nav-label">MANAJEMEN USAHA</div>
+            <a href="{% url 'product_list' %}" class="nav-link">
+                <span class="nav-icon">▦</span>Manajemen Produk
+            </a>
+            <a href="{% url 'purchase_create' %}" class="nav-link">
+                <span class="nav-icon">↓</span>Pembelian Barang
+            </a>
+            <a href="{% url 'sales_report' %}" class="nav-link">
+                <span class="nav-icon">↗</span>Laporan Penjualan
+            </a>
+            <a href="{% url 'financial_report' %}" class="nav-link">
+                <span class="nav-icon">Rp</span>Laporan Keuangan
+            </a>
+            <a href="{% url 'kasir_list' %}" class="nav-link">
+                <span class="nav-icon">♙</span>Manajemen Kasir
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}" class="logout">↪ &nbsp; Keluar dari Aplikasi</a>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-title">Big Rufei / Dashboard</div>
+            <div class="profile">
+                <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                <div>
+                    <div class="profile-name">{{ request.user.username }}</div>
+                    <div class="profile-role">{{ request.user.get_role_display }}</div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <!-- PESAN NOTIFIKASI DJANGO -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- SAPAAN -->
+            <div class="welcome">
+                <h1>Selamat datang, {{ request.user.first_name|default:request.user.username }}!</h1>
+                <p>Berikut ringkasan aktivitas usaha Big Rufei Takar Uang.</p>
+                <div class="date-label">◷ &nbsp; {{ today|date:"l, d F Y" }}</div>
+            </div>
+
+            <!-- KARTU STATISTIK -->
+            <div class="section-title">Ringkasan Hari Ini</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-icon icon-blue">Rp</span></div>
+                    <div class="stat-label">
+                        {% if is_owner %}Total Omzet{% else %}Penjualan Saya{% endif %}
+                    </div>
+                    <div class="stat-value">Rp {{ total_revenue|floatformat:0 }}</div>
+                    <div class="stat-description">Total penjualan hari ini</div>
+                </div>
+
+                {% if is_owner %}
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-icon icon-green">↗</span></div>
+                    <div class="stat-label">Laba Kotor</div>
+                    <div class="stat-value">Rp {{ gross_profit|floatformat:0 }}</div>
+                    <div class="stat-description">Omzet dikurangi HPP</div>
+                </div>
+                {% endif %}
+
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-icon icon-purple">▤</span></div>
+                    <div class="stat-label">Transaksi Hari Ini</div>
+                    <div class="stat-value">{{ transaction_count }}</div>
+                    <div class="stat-description">Jumlah transaksi tersimpan</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-icon icon-orange">▦</span></div>
+                    <div class="stat-label">
+                        {% if is_owner %}Total Persediaan{% else %}Produk Aktif{% endif %}
+                    </div>
+                    <div class="stat-value">
+                        {% if is_owner %}{{ inventory_quantity }}{% else %}{{ active_product_count }}{% endif %}
+                    </div>
+                    <div class="stat-description">
+                        {% if is_owner %}Unit stok produk aktif{% else %}Produk yang tersedia untuk transaksi{% endif %}
+                    </div>
+                </div>
+
+                {% if not is_owner %}
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-icon icon-green">▣</span></div>
+                    <div class="stat-label">Barang Terjual</div>
+                    <div class="stat-value">{{ total_items_sold }}</div>
+                    <div class="stat-description">Total unit terjual hari ini</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- GRAFIK PENJUALAN: BERADA DI DALAM .CONTENT -->
+            <div class="section-title">Analisis Penjualan</div>
+            <div class="chart-grid {% if not is_owner %}single-chart{% endif %}">
+                <div class="chart-panel">
+                    <div class="chart-heading">
+                        <h3>Tren Penjualan</h3>
+                        <p>
+                            {% if is_owner %}
+                                Omzet dan laba kotor selama 7 hari terakhir
+                            {% else %}
+                                Penjualan Anda selama 7 hari terakhir
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="salesTrendChart" role="img"
+                                aria-label="Grafik tren penjualan selama tujuh hari terakhir"></canvas>
+                    </div>
+                </div>
+
+                {% if is_owner %}
+                <div class="chart-panel">
+                    <div class="chart-heading">
+                        <h3>Komposisi Keuangan</h3>
+                        <p>Perbandingan HPP dan laba kotor selama 7 hari</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="profitCompositionChart" role="img"
+                                aria-label="Grafik komposisi HPP dan laba kotor selama tujuh hari terakhir"></canvas>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TRANSAKSI TERBARU DAN AKSES CEPAT -->
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Transaksi Terbaru</h3>
+                        <a href="{% url 'sale_history' %}" class="view-all">Lihat Semua →</a>
+                    </div>
+
+                    {% if recent_sales %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No. Invoice</th>
+                                    {% if is_owner %}<th>Kasir</th>{% endif %}
+                                    <th>Tanggal</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sale in recent_sales %}
+                                <tr>
+                                    <td class="invoice">{{ sale.invoice_number }}</td>
+                                    {% if is_owner %}<td>{{ sale.cashier.username }}</td>{% endif %}
+                                    <td>{{ sale.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td class="amount">Rp {{ sale.total_amount|floatformat:0 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">Belum ada transaksi yang tercatat.</div>
+                    {% endif %}
+                </div>
+
+                <!-- AKSES CEPAT -->
+                <div class="panel">
+                    <div class="panel-heading"><h3>Akses Cepat</h3></div>
+                    <div class="quick-menu">
+                        <a href="{% url 'sale_create' %}" class="quick-link">
+                            <div class="quick-icon">＋</div>
+                            <div class="quick-text">
+                                <strong>Transaksi Baru</strong>
+                                <span>Catat penjualan barang</span>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'sale_history' %}" class="quick-link">
+                            <div class="quick-icon">▤</div>
+                            <div class="quick-text">
+                                <strong>Riwayat Transaksi</strong>
+                                <span>Lihat transaksi sebelumnya</span>
+                            </div>
+                        </a>
+
+                        {% if is_owner %}
+                        <a href="{% url 'product_list' %}" class="quick-link">
+                            <div class="quick-icon">▦</div>
+                            <div class="quick-text">
+                                <strong>Kelola Produk</strong>
+                                <span>Periksa daftar produk</span>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'purchase_create' %}" class="quick-link">
+                            <div class="quick-icon">↓</div>
+                            <div class="quick-text">
+                                <strong>Pembelian Barang</strong>
+                                <span>Catat pembelian dan restock</span>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                © {% now "Y" %} Big Rufei Takar Uang. All rights reserved.
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<!-- DATA GRAFIK DARI DJANGO -->
+{{ dashboard_chart_data|json_script:"dashboard-chart-data" }}
+
+<!-- LIBRARY CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<!-- SCRIPT GRAFIK DAN ANIMASI NAVIGASI -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* 1. MEMBACA DATA GRAFIK DARI DJANGO */
+    const chartElement = document.getElementById('dashboard-chart-data');
+    if (!chartElement) {
+        console.error('Data grafik dashboard tidak ditemukan.');
+        return;
+    }
+
+    const chartData = JSON.parse(chartElement.textContent);
+    const isOwner = {% if is_owner %}true{% else %}false{% endif %};
+
+    const currencyFormatter = new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+    });
+
+    /* 2. MEMBUAT GRAFIK JIKA LIBRARY CHART.JS TERSEDIA */
+    if (typeof Chart !== 'undefined') {
+        Chart.defaults.font.family = 'Arial, sans-serif';
+        Chart.defaults.color = '#8290a3';
+
+        const trendDatasets = [{
+            label: 'Omzet',
+            data: chartData.revenue,
+            borderColor: '#2876b8',
+            backgroundColor: 'rgba(40, 118, 184, 0.10)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#ffffff',
+            pointBorderWidth: 2
+        }];
+
+        if (isOwner) {
+            trendDatasets.push({
+                label: 'Laba Kotor',
+                data: chartData.profit,
+                borderColor: '#16834b',
+                backgroundColor: 'transparent',
+                borderWidth: 3,
+                fill: false,
+                tension: 0.35,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#ffffff',
+                pointBorderWidth: 2
+            });
+        }
+
+        const salesCanvas = document.getElementById('salesTrendChart');
+        if (salesCanvas) {
+            new Chart(salesCanvas, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: trendDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 18
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#19395d',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ': ' +
+                                        currencyFormatter.format(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return 'Rp ' + new Intl.NumberFormat('id-ID', {
+                                        notation: 'compact'
+                                    }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* 3. GRAFIK KOMPOSISI KEUANGAN KHUSUS OWNER */
+        const profitCanvas = document.getElementById('profitCompositionChart');
+        if (isOwner && profitCanvas) {
+            new Chart(profitCanvas, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'HPP',
+                            data: chartData.hpp,
+                            backgroundColor: '#e8ad55',
+                            borderRadius: 5,
+                            borderSkipped: false
+                        },
+                        {
+                            label: 'Laba Kotor',
+                            data: chartData.profit,
+                            backgroundColor: '#16834b',
+                            borderRadius: 5,
+                            borderSkipped: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 900, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded',
+                                padding: 18
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#19395d',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ': ' +
+                                        currencyFormatter.format(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return 'Rp ' + new Intl.NumberFormat('id-ID', {
+                                        notation: 'compact'
+                                    }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    } else {
+        console.error('Chart.js belum berhasil dimuat. Periksa koneksi internet.');
+    }
+
+    /* 4. ANIMASI PERPINDAHAN TAUTAN INTERNAL */
+    const pageBody = document.body;
+    const navigationLinks = document.querySelectorAll('a[href]');
+
+    navigationLinks.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            if (event.button !== 0) return;
+            if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+            if (link.target === '_blank' || link.hasAttribute('download')) return;
+            if (link.dataset.noTransition === 'true') return;
+
+            const destination = link.getAttribute('href');
+            if (!destination || destination.startsWith('#') ||
+                destination.startsWith('javascript:') ||
+                destination.startsWith('mailto:') ||
+                destination.startsWith('tel:')) {
+                return;
+            }
+
+            let destinationUrl;
+            try {
+                destinationUrl = new URL(destination, window.location.href);
+            } catch (error) {
+                return;
+            }
+
+            if (destinationUrl.origin !== window.location.origin) return;
+            if (destinationUrl.href === window.location.href) return;
+
+            event.preventDefault();
+            pageBody.classList.add('page-leaving');
+
+            window.setTimeout(function () {
+                window.location.href = destinationUrl.href;
+            }, 180);
+        });
+    });
+
+    /* 5. PULIHKAN KELAS TRANSISI SAAT KEMBALI DARI CACHE BROWSER */
+    window.addEventListener('pageshow', function () {
+        pageBody.classList.remove('page-leaving');
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hapus Produk - Big Rufei</title>
+</head>
+<body>
+
+    <h1>BIG RUFEI TAKAR UANG</h1>
+
+    <h2>Konfirmasi Hapus Produk</h2>
+
+    <p>
+        Apakah Anda yakin ingin menghapus produk berikut?
+    </p>
+
+    <h3>{{ product.name }}</h3>
+
+    <p>Kode Produk: {{ product.code }}</p>
+    <p>Harga Jual: Rp{{ product.selling_price }}</p>
+    <p>Stok: {{ product.stock }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">
+            Ya, Hapus Produk
+        </button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'product_list' %}">
+        Batal
+    </a>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penyesuaian Stok - Big Rufei</title>
+</head>
+<body>
+
+    <h1>BIG RUFEI TAKAR UANG</h1>
+    <h2>Penyesuaian Stok Produk</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Simpan Penyesuaian
+        </button>
+    </form>
+
+    <hr>
+
+    <a href="{% url 'stock_history' %}">
+        Lihat Riwayat Stok
+    </a>
+
+    |
+
+    <a href="{% url 'product_list' %}">
+        Manajemen Produk
+    </a>
+
+    |
+
+    <a href="{% url 'dashboard' %}">
+        Dashboard
+    </a>
+
+</body>
+</html>

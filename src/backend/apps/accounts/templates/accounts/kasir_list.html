@@ -1,0 +1,1037 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manajemen Kasir - Big Rufei</title>
+
+    <style>
+        :root {
+            --navy: #19395d;
+            --blue: #2876b8;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #243247;
+            --muted: #8290a3;
+            --border: #e8edf4;
+            --green: #16834b;
+            --red: #b83232;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            opacity: 0;
+            animation: pageEnter .4s ease forwards;
+        }
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* LAYOUT */
+
+        .layout {
+            display: grid;
+            grid-template-columns: 255px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: var(--navy);
+            color: white;
+            padding: 26px 17px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 8px 30px;
+        }
+
+        .brand-logo {
+            width: 43px;
+            height: 43px;
+            background: white;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            margin-top: 4px;
+            color: #c4d3e5;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-label {
+            color: #aabbd0;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.4px;
+            margin: 18px 10px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            color: #dbe5f0;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: .2s ease;
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,.14);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .nav-link.active {
+            border-left: 3px solid #72b6f0;
+            font-weight: bold;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .logout {
+            display: block;
+            padding: 12px;
+            color: #ffd0d0;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: .2s;
+        }
+
+        .logout:hover {
+            background: rgba(255,255,255,.1);
+        }
+
+        /* MAIN */
+
+        .main {
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 19px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-title {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+            background: #e8f1fb;
+            color: var(--navy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .profile-role {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .content {
+            padding: 30px 32px;
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        /* HEADING */
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .breadcrumb span {
+            color: var(--blue);
+            font-weight: bold;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            color: var(--navy);
+            margin: 0 0 9px;
+        }
+
+        .page-heading p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* BUTTON */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(25,57,93,.15);
+        }
+
+        .btn:active {
+            transform: scale(.96);
+        }
+
+        /* MESSAGES */
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            animation: slideDown .3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-7px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #e9f8ef;
+            color: #167344;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #a83232;
+        }
+
+        .message.warning {
+            background: #fff6e8;
+            color: #996316;
+        }
+
+        /* STAT CARD */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 21px;
+            box-shadow: 0 3px 12px rgba(25,57,93,.035);
+            transition: .25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(25,57,93,.07);
+        }
+
+        .summary-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #eaf2fc;
+            color: var(--blue);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .summary-value {
+            color: var(--navy);
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        .summary-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        /* TABLE PANEL */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(25,57,93,.035);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h3 {
+            color: var(--navy);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .panel-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* TABLE */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        tbody tr {
+            transition: background .2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .number {
+            color: var(--muted);
+            width: 45px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #eaf2fc;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-weight: bold;
+            color: var(--navy);
+        }
+
+        .user-username {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .email {
+            color: #60738a;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .status.active {
+            background: #e9f8ef;
+            color: var(--green);
+        }
+
+        .status.inactive {
+            background: #fff0f0;
+            color: var(--red);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* ACTION */
+
+        .edit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 13px;
+            background: #eaf2fc;
+            color: var(--blue);
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: bold;
+            transition: .2s ease;
+        }
+
+        .edit-btn:hover {
+            background: var(--blue);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            padding: 50px 15px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: #eaf2fc;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin: 0 auto 15px;
+        }
+
+        .empty-state h3 {
+            color: var(--navy);
+            font-size: 15px;
+            margin: 0 0 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0 0 18px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 28px 10px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                padding: 16px;
+            }
+
+            .brand {
+                padding-bottom: 12px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-link {
+                padding: 10px;
+                margin: 0;
+                font-size: 11px;
+            }
+
+            .nav-icon {
+                display: none;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .topbar {
+                padding: 15px 18px;
+            }
+
+            .content {
+                padding: 22px 16px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .page-heading .btn {
+                width: 100%;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px;
+            }
+
+            .summary-value {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-logo">BR</div>
+
+            <div>
+                <div class="brand-name">BIG RUFEI</div>
+                <div class="brand-subtitle">TAKAR UANG</div>
+            </div>
+
+        </div>
+
+        <div class="nav-label">MENU UTAMA</div>
+
+        <nav aria-label="Navigasi utama">
+
+            <a href="{% url 'dashboard' %}" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'sale_create' %}" class="nav-link">
+                <span class="nav-icon">＋</span>
+                Transaksi Penjualan
+            </a>
+
+            <a href="{% url 'sale_history' %}" class="nav-link">
+                <span class="nav-icon">▤</span>
+                Riwayat Transaksi
+            </a>
+
+            <div class="nav-label">MANAJEMEN USAHA</div>
+
+            <a href="{% url 'product_list' %}" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Manajemen Produk
+            </a>
+
+            <a href="{% url 'purchase_create' %}" class="nav-link">
+                <span class="nav-icon">↓</span>
+                Pembelian Barang
+            </a>
+
+            <a href="{% url 'sales_report' %}" class="nav-link">
+                <span class="nav-icon">↗</span>
+                Laporan Penjualan
+            </a>
+
+            <a href="{% url 'financial_report' %}" class="nav-link">
+                <span class="nav-icon">Rp</span>
+                Laporan Keuangan
+            </a>
+
+            <a href="{% url 'kasir_list' %}"
+               class="nav-link active">
+                <span class="nav-icon">♙</span>
+                Manajemen Kasir
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="{% url 'logout' %}" class="logout">
+                ↪ &nbsp; Keluar dari Aplikasi
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                Big Rufei / Manajemen Usaha / Pengguna
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+
+                <div>
+                    <div class="profile-name">
+                        {{ request.user.username }}
+                    </div>
+
+                    <div class="profile-role">
+                        {{ request.user.get_role_display }}
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+            <!-- MESSAGES -->
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="breadcrumb">
+                Dashboard / Manajemen Usaha /
+                <span>Manajemen Kasir</span>
+            </div>
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Manajemen Pengguna Kasir</h1>
+
+                    <p>
+                        Kelola akun pengguna yang memiliki akses
+                        sebagai kasir pada aplikasi Big Rufei.
+                    </p>
+                </div>
+
+                <a href="{% url 'kasir_create' %}"
+                   class="btn btn-primary">
+
+                    ＋ &nbsp; Tambah Kasir
+
+                </a>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">♙</div>
+
+                    <div class="summary-label">
+                        Total Akun Kasir
+                    </div>
+
+                    <div class="summary-value">
+                        {{ kasirs|length }}
+                    </div>
+
+                    <div class="summary-description">
+                        Seluruh akun kasir yang terdaftar
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon"
+                         style="background:#e9f8ef;color:#16834b;">
+
+                        ✓
+
+                    </div>
+
+                    <div class="summary-label">
+                        Pengelolaan Pengguna
+                    </div>
+
+                    <div class="summary-value"
+                         style="font-size:20px;">
+
+                        Akun Kasir
+
+                    </div>
+
+                    <div class="summary-description">
+                        Tambahkan dan perbarui informasi akun
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- USER TABLE -->
+
+            <div class="panel">
+
+                <div class="panel-heading">
+
+                    <h3>Daftar Pengguna Kasir</h3>
+
+                    <span>
+                        {{ kasirs|length }} akun terdaftar
+                    </span>
+
+                </div>
+
+
+                {% if kasirs %}
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>No.</th>
+                                <th>Informasi Pengguna</th>
+                                <th>Email</th>
+                                <th>Status Akun</th>
+                                <th>Aksi</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for kasir in kasirs %}
+
+                            <tr>
+
+                                <td class="number">
+                                    {{ forloop.counter }}
+                                </td>
+
+
+                                <td>
+
+                                    <div class="user-info">
+
+                                        <div class="user-avatar">
+                                            {{ kasir.username|slice:":1"|upper }}
+                                        </div>
+
+                                        <div>
+
+                                            <div class="user-name">
+                                                {{ kasir.get_full_name|default:kasir.username }}
+                                            </div>
+
+                                            <div class="user-username">
+                                                @{{ kasir.username }}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td class="email">
+                                    {{ kasir.email|default:"-" }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if kasir.is_active %}
+
+                                        <span class="status active">
+                                            <span class="status-dot"></span>
+                                            Aktif
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status inactive">
+                                            <span class="status-dot"></span>
+                                            Tidak Aktif
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <a href="{% url 'kasir_update' kasir.pk %}"
+                                       class="edit-btn">
+
+                                        ✎ &nbsp; Edit
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        ♙
+                    </div>
+
+                    <h3>Belum Ada Pengguna Kasir</h3>
+
+                    <p>
+                        Tambahkan akun kasir pertama untuk mulai
+                        mengelola pengguna aplikasi.
+                    </p>
+
+                    <a href="{% url 'kasir_create' %}"
+                       class="btn btn-primary">
+
+                        ＋ &nbsp; Tambah Kasir
+
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+
+                © {% now "Y" %} Big Rufei Takar Uang.
+                All rights reserved.
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

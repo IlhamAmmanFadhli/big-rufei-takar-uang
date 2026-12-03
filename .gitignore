@@ -111,3 +111,6 @@ htmlcov/
 .eggs/
 dist/
 build/
+
+# Local database backups
+backups/

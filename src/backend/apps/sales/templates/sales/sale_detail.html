@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detail Transaksi - Big Rufei</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1, h2 {
+            color: #17365d;
+        }
+
+        .info {
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        .payment {
+            background: #edf4ff;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 8px;
+            line-height: 2;
+        }
+
+        .actions {
+            margin-top: 25px;
+        }
+
+        button, .back {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            background: #17365d;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>BIG RUFEI TAKAR UANG</h1>
+    <h2>Detail Transaksi Penjualan</h2>
+
+    <div class="info">
+
+        <strong>Nomor Invoice:</strong>
+        {{ sale.invoice_number }}
+        <br>
+
+        <strong>Tanggal:</strong>
+        {{ sale.created_at|date:"d/m/Y H:i" }}
+        <br>
+
+        <strong>Kasir:</strong>
+        {{ sale.cashier.username }}
+        <br>
+
+        <strong>Metode Pembayaran:</strong>
+        {{ sale.get_payment_method_display }}
+
+    </div>
+
+    <h3>Rincian Produk</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Kode</th>
+                <th>Nama Produk</th>
+                <th>Jumlah</th>
+                <th>Harga Satuan</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in sale.items.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product_code }}</td>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.quantity }} {{ item.unit }}</td>
+                <td>Rp {{ item.unit_price|floatformat:0 }}</td>
+                <td>Rp {{ item.subtotal|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="payment">
+
+        <strong>Total Belanja:</strong>
+        Rp {{ sale.total_amount|floatformat:0 }}
+        <br>
+
+        <strong>Uang Dibayarkan:</strong>
+        Rp {{ sale.amount_paid|floatformat:0 }}
+        <br>
+
+        <strong>Uang Kembalian:</strong>
+        Rp {{ sale.change_amount|floatformat:0 }}
+
+    </div>
+
+    <div class="actions">
+
+        <button onclick="window.print()">
+            Cetak Struk
+        </button>
+
+        <a class="back" href="{% url 'sale_history' %}">
+            Kembali ke Riwayat
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Riwayat Stok - Big Rufei</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.06);
+        }
+
+        h1, h2 {
+            color: #19395d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 850px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #19395d;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .positive {
+            color: green;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: red;
+            font-weight: bold;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 11px 16px;
+            background: #19395d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .navigation a:hover {
+            background: #28527d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>BIG RUFEI TAKAR UANG</h1>
+
+    <h2>Riwayat Perubahan Stok</h2>
+
+    <p>
+        Daftar seluruh aktivitas perubahan persediaan produk.
+    </p>
+
+    <div class="navigation">
+
+        <a href="{% url 'stock_adjustment' %}">
+            + Penyesuaian Stok
+        </a>
+
+        <a href="{% url 'product_list' %}">
+            Manajemen Produk
+        </a>
+
+        <a href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Produk</th>
+                    <th>Jenis Aktivitas</th>
+                    <th>Stok Sebelum</th>
+                    <th>Perubahan</th>
+                    <th>Stok Sesudah</th>
+                    <th>Referensi</th>
+                    <th>Keterangan</th>
+                    <th>Dicatat Oleh</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for movement in movements %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ movement.created_at|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>{{ movement.product.name }}</td>
+
+                    <td>
+                        {{ movement.get_movement_type_display }}
+                    </td>
+
+                    <td>{{ movement.stock_before }}</td>
+
+                    <td>
+                        {% if movement.quantity_change > 0 %}
+                            <span class="positive">
+                                +{{ movement.quantity_change }}
+                            </span>
+                        {% else %}
+                            <span class="negative">
+                                {{ movement.quantity_change }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ movement.stock_after }}</td>
+
+                    <td>
+                        {{ movement.reference_number|default:"-" }}
+                    </td>
+
+                    <td>{{ movement.notes|default:"-" }}</td>
+
+                    <td>{{ movement.created_by.username }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10">
+                        Belum ada riwayat perubahan stok.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
